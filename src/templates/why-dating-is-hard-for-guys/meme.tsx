@@ -15,7 +15,7 @@ export type DatingValues = {
   others: string
 } & Record<OverrideKey, string>
 
-const BACKGROUND = "#d6d6d6"
+const BACKGROUND = "#ffffff"
 const INK = "#161616"
 const PINK = "#e8559a"
 const BLUE = "#2b6fd6"
