@@ -28,8 +28,8 @@ const ROWS = Array.from({ length: 10 }, (_, index) => index)
 
 const SAFE_RIGHT = REELS_SAFE_ZONE.x + REELS_SAFE_ZONE.width
 const SAFE_BOTTOM = REELS_SAFE_ZONE.y + REELS_SAFE_ZONE.height
-/** Just below the safe zone, so it takes no room from the content. */
-const WATERMARK_Y = SAFE_BOTTOM + 18
+/** Well below the safe zone, so it stands apart from the last row. */
+const WATERMARK_Y = SAFE_BOTTOM + 100
 
 const WOMAN_X = 110
 const MAN_X = 600
