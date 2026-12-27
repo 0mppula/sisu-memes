@@ -28,10 +28,22 @@ export default defineTemplate<DatingValues>({
       multiline: true,
     },
     {
+      type: "toggle",
+      id: "showTargetLabel",
+      label: "Show top guy's label",
+      description: "Turn off to give his picture more space.",
+    },
+    {
       type: "image",
       id: "targetImage",
       label: "Top guy's picture",
       description: "Replaces the figure all the arrows point to.",
+    },
+    {
+      type: "image",
+      id: "lastImage",
+      label: "Bottom guy's picture",
+      description: "Replaces the last figure, with only one arrow.",
     },
     {
       type: "text",
@@ -57,7 +69,9 @@ export default defineTemplate<DatingValues>({
   defaults: {
     title: "Why dating is hard for guys",
     targetLabel: "Top 10% of men – Attractive, tall, rich, drive a luxury car.",
+    showTargetLabel: true,
     targetImage: null,
+    lastImage: null,
     others: "Average guy",
     guy2: "",
     guy3: "",
