@@ -2,6 +2,7 @@ import { CroppedImage } from "@/meme/cropped-image"
 import { FittedText } from "@/meme/fitted-text"
 import { REELS_CANVAS, REELS_SAFE_ZONE } from "@/meme/formats"
 import type { ImageValue } from "@/meme/types"
+import { WATERMARK_HEIGHT, Watermark } from "@/meme/watermark"
 
 import { Arrow, type Point } from "./arrow"
 import { Man, PICTOGRAM_RATIO, Woman } from "./pictograms"
@@ -24,16 +25,23 @@ const PINK = "#e8559a"
 const BLUE = "#2b6fd6"
 
 const ROWS = Array.from({ length: 10 }, (_, index) => index)
-const rowY = (row: number) => 430 + row * 115
 
 const SAFE_RIGHT = REELS_SAFE_ZONE.x + REELS_SAFE_ZONE.width
 const SAFE_BOTTOM = REELS_SAFE_ZONE.y + REELS_SAFE_ZONE.height
+const WATERMARK_Y = SAFE_BOTTOM - WATERMARK_HEIGHT
+/** Everything except the watermark stays above this line. */
+const CONTENT_BOTTOM = WATERMARK_Y - 18
 
 const WOMAN_X = 110
 const MAN_X = 600
 const LABEL_X = 670
-/** The last row is centered 35px above the safe zone's edge. */
-const ROW_HEIGHT = (SAFE_BOTTOM - rowY(9)) * 2
+/** Height of the row figures and labels. */
+const ROW_HEIGHT = 64
+
+const FIRST_ROW_Y = 430
+const LAST_ROW_Y = CONTENT_BOTTOM - ROW_HEIGHT / 2
+const rowY = (row: number) =>
+  FIRST_ROW_Y + (row / 9) * (LAST_ROW_Y - FIRST_ROW_Y)
 
 const ARROW_START_X = WOMAN_X + 36
 /** Uploaded pictures start here, just below the title's box. */
@@ -90,9 +98,9 @@ const PICTURE_LAYOUT = pictureLayout(280, 610, 113)
 /** Fills the label's space too. Tips stay left of the men below. */
 const PICTURE_ONLY_LAYOUT = pictureLayout(372, 690, 133)
 /** Smaller, so the men still fit when the last one has a picture too. */
-const PICTURE_ONLY_COMPACT_LAYOUT = pictureLayout(310, 660, 133)
+const PICTURE_ONLY_COMPACT_LAYOUT = pictureLayout(300, 655, 133)
 
-/** The last man's picture sits on the safe zone's bottom edge. */
+/** The last man's picture sits on the bottom edge of the content. */
 const LAST_PICTURE_SIZE = 180
 /** Used without a label, if the top man has no picture that needs the room. */
 const LAST_PICTURE_ONLY_SIZE = 260
@@ -128,7 +136,7 @@ export function DatingMeme({ values }: { values: DatingValues }) {
     values.showLastLabel || targetImage
       ? LAST_PICTURE_SIZE
       : LAST_PICTURE_ONLY_SIZE
-  const lastManY = lastImage ? SAFE_BOTTOM - lastPictureSize / 2 : rowY(9)
+  const lastManY = lastImage ? CONTENT_BOTTOM - lastPictureSize / 2 : rowY(9)
   /** Spreads out the women so the last one is level with the last man. */
   const womanY = (row: number) => rowY(0) + (row / 9) * (lastManY - rowY(0))
   const lastManWidth = lastImage
@@ -138,7 +146,7 @@ export function DatingMeme({ values }: { values: DatingValues }) {
   const lastFigure = lastImage
     ? {
         row: 8,
-        y: SAFE_BOTTOM - lastPictureSize - PICTURE_GAP - ROW_HEIGHT / 2,
+        y: CONTENT_BOTTOM - lastPictureSize - PICTURE_GAP - ROW_HEIGHT / 2,
       }
     : { row: 9, y: rowY(9) }
   const manY = (row: number) =>
@@ -255,6 +263,11 @@ export function DatingMeme({ values }: { values: DatingValues }) {
           </g>
         )
       })}
+
+      <Watermark
+        centerX={REELS_SAFE_ZONE.x + REELS_SAFE_ZONE.width / 2}
+        y={WATERMARK_Y}
+      />
     </>
   )
 }
