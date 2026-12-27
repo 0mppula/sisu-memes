@@ -13,7 +13,7 @@ export type ImageValue = {
   crop: "circle" | "square"
 }
 
-export type FieldValue = string | ImageValue | null
+export type FieldValue = string | boolean | ImageValue | null
 
 type BaseField = {
   /** Key in the template's values object. */
@@ -32,13 +32,20 @@ export type TextFieldDef = BaseField & {
 
 export type ImageFieldDef = BaseField & { type: "image" }
 
+/** An on/off switch. */
+export type ToggleFieldDef = BaseField & { type: "toggle" }
+
 /** A collapsible set of optional fields. */
 export type FieldGroupDef = BaseField & {
   type: "group"
-  fields: (TextFieldDef | ImageFieldDef)[]
+  fields: (TextFieldDef | ImageFieldDef | ToggleFieldDef)[]
 }
 
-export type FieldDef = TextFieldDef | ImageFieldDef | FieldGroupDef
+export type FieldDef =
+  | TextFieldDef
+  | ImageFieldDef
+  | ToggleFieldDef
+  | FieldGroupDef
 
 export type Rect = { x: number; y: number; width: number; height: number }
 

@@ -53,7 +53,8 @@ Field types:
 
 - `text`: string value. Needs `maxLength`. Optional: `multiline`, and `inheritsFrom`, which shows another field's value as the placeholder. The template's component has to apply that fallback itself.
 - `image`: `ImageValue | null`. The editor handles upload, zoom, position, crop and removal.
-- `group`: a collapsible set of `text` and `image` fields. The group has no value of its own.
+- `toggle`: boolean value, shown as a switch.
+- `group`: a collapsible set of `text`, `image` and `toggle` fields. The group has no value of its own.
 
 Field ids must be unique within the template, across groups too.
 
@@ -83,7 +84,7 @@ Nothing else should need changing. A new field type is the exception: add it to 
 
 The canvas is 1080 × 1920. All content except the background stays within x 60–960 and y 220–1500, clear of the Reels interface. Use `REELS_CANVAS` and `REELS_SAFE_ZONE` from `src/meme/formats.ts`.
 
-In the dating template, the last row is centered at y 1465, which limits the row figures and labels to 70px in height.
+In the dating template, the last row is centered at y 1465, which limits the row figures and labels to 70px in height. Uploaded pictures are bigger, and the men between them move closer together to make room.
 
 ## UI conventions
 

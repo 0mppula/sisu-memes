@@ -11,7 +11,9 @@ export type OverrideKey = `guy${2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10}`
 export type DatingValues = {
   title: string
   targetLabel: string
+  showTargetLabel: boolean
   targetImage: ImageValue | null
+  lastImage: ImageValue | null
   others: string
 } & Record<OverrideKey, string>
 
@@ -35,7 +37,7 @@ const ROW_HEIGHT = (SAFE_BOTTOM - rowY(9)) * 2
 const ARROW_START_X = WOMAN_X + 36
 /** Uploaded pictures start here, just below the title's box. */
 const PICTURE_TOP = 350
-/** Space between a picture and the figure below it. */
+/** Space between a picture and the figure next to it in the column. */
 const PICTURE_GAP = 20
 
 type TargetLayout = {
@@ -86,6 +88,16 @@ function pictureLayout(
 const PICTURE_LAYOUT = pictureLayout(280, 610, 113)
 /** Fills the label's space too. Tips stay left of the men below. */
 const PICTURE_ONLY_LAYOUT = pictureLayout(372, 690, 133)
+/** Smaller, so the men still fit when the last one has a picture too. */
+const PICTURE_ONLY_COMPACT_LAYOUT = pictureLayout(310, 660, 133)
+
+/** The last man's picture sits on the safe zone's bottom edge. */
+const LAST_PICTURE_SIZE = 180
+const LAST_PICTURE_Y = SAFE_BOTTOM - LAST_PICTURE_SIZE / 2
+const LAST_PICTURE_LABEL_X = MAN_X + LAST_PICTURE_SIZE / 2 + 20
+/** Vertical center of the man right above that picture. */
+const ABOVE_LAST_PICTURE_Y =
+  SAFE_BOTTOM - LAST_PICTURE_SIZE - PICTURE_GAP - ROW_HEIGHT / 2
 
 function targetTip(
   row: number,
@@ -106,13 +118,28 @@ function targetTip(
 }
 
 export function DatingMeme({ values }: { values: DatingValues }) {
-  const { title, targetLabel, targetImage, others } = values
-  const hasLabel = targetLabel.trim() !== ""
-  const imageLayout = hasLabel ? PICTURE_LAYOUT : PICTURE_ONLY_LAYOUT
+  const { title, targetLabel, targetImage, lastImage, others } = values
+  const hasLabel = values.showTargetLabel && targetLabel.trim() !== ""
+  const pictureOnlyLayout = lastImage
+    ? PICTURE_ONLY_COMPACT_LAYOUT
+    : PICTURE_ONLY_LAYOUT
+  const imageLayout = hasLabel ? PICTURE_LAYOUT : pictureOnlyLayout
   const layout = targetImage ? imageLayout : FIGURE_LAYOUT
-  /** The last man stays level with the last woman. */
+
+  /** Without a picture, the last man is level with the last woman. */
+  const lastManY = lastImage ? LAST_PICTURE_Y : rowY(9)
+  const lastManWidth = lastImage
+    ? LAST_PICTURE_SIZE
+    : ROW_HEIGHT * PICTOGRAM_RATIO
+  /** Spreads out the men evenly, down to the last figure in the column. */
+  const lastFigure = lastImage
+    ? { row: 8, y: ABOVE_LAST_PICTURE_Y }
+    : { row: 9, y: rowY(9) }
   const manY = (row: number) =>
-    layout.secondManY + ((row - 1) / 8) * (rowY(9) - layout.secondManY)
+    row === 9
+      ? lastManY
+      : layout.secondManY +
+        ((row - 1) / (lastFigure.row - 1)) * (lastFigure.y - layout.secondManY)
 
   return (
     <>
@@ -155,7 +182,7 @@ export function DatingMeme({ values }: { values: DatingValues }) {
       ))}
       <Arrow
         from={{ x: ARROW_START_X, y: rowY(9) }}
-        to={{ x: MAN_X - (ROW_HEIGHT * PICTOGRAM_RATIO) / 2 - 14, y: rowY(9) }}
+        to={{ x: MAN_X - lastManWidth / 2 - 14, y: lastManY }}
         color={INK}
       />
 
@@ -187,26 +214,39 @@ export function DatingMeme({ values }: { values: DatingValues }) {
         />
       )}
 
-      {ROWS.slice(1).map((row) => (
-        <g key={row}>
-          <Man
-            centerX={MAN_X}
-            centerY={manY(row)}
-            height={ROW_HEIGHT}
-            fill={BLUE}
-          />
-          <FittedText
-            text={values[`guy${row + 1}` as OverrideKey].trim() || others}
-            x={LABEL_X}
-            centerY={manY(row)}
-            width={SAFE_RIGHT - LABEL_X}
-            height={ROW_HEIGHT}
-            maxSize={36}
-            weight={600}
-            fill={INK}
-          />
-        </g>
-      ))}
+      {ROWS.slice(1).map((row) => {
+        const picture = row === 9 ? lastImage : null
+        const labelX = picture ? LAST_PICTURE_LABEL_X : LABEL_X
+        return (
+          <g key={row}>
+            {picture ? (
+              <CroppedImage
+                image={picture}
+                centerX={MAN_X}
+                centerY={manY(row)}
+                size={LAST_PICTURE_SIZE}
+              />
+            ) : (
+              <Man
+                centerX={MAN_X}
+                centerY={manY(row)}
+                height={ROW_HEIGHT}
+                fill={BLUE}
+              />
+            )}
+            <FittedText
+              text={values[`guy${row + 1}` as OverrideKey].trim() || others}
+              x={labelX}
+              centerY={manY(row)}
+              width={SAFE_RIGHT - labelX}
+              height={picture ? LAST_PICTURE_SIZE : ROW_HEIGHT}
+              maxSize={36}
+              weight={600}
+              fill={INK}
+            />
+          </g>
+        )
+      })}
     </>
   )
 }

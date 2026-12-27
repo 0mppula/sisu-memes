@@ -8,11 +8,13 @@ import {
 } from "@/components/ui/collapsible"
 import {
   Field,
+  FieldContent,
   FieldDescription,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import type {
   FieldDef,
@@ -51,6 +53,22 @@ export function FieldControl({ field, values, onChange }: FieldControlProps) {
           value={values[field.id] as ImageValue | null}
           onChange={(value) => onChange(field.id, value)}
         />
+      )
+    case "toggle":
+      return (
+        <Field orientation="horizontal">
+          <FieldContent>
+            <FieldLabel htmlFor={field.id}>{field.label}</FieldLabel>
+            {field.description && (
+              <FieldDescription>{field.description}</FieldDescription>
+            )}
+          </FieldContent>
+          <Switch
+            id={field.id}
+            checked={values[field.id] as boolean}
+            onCheckedChange={(checked) => onChange(field.id, checked)}
+          />
+        </Field>
       )
     case "group":
       return (
