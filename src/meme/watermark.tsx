@@ -1,18 +1,19 @@
 import { MEME_FONT_FAMILY } from "./fonts"
 
-/** Total height. Leave this much room for it inside the safe zone. */
-export const WATERMARK_HEIGHT = 40
+// Sizes are chosen so that every part lands on whole pixels.
+const WATERMARK_HEIGHT = 32
 
 const INK = "#161616"
-const OPACITY = 0.2
+const OPACITY = 0.1
 
 /** Space between all parts: logo, name, flags and the bar. */
-const GAP = 8
-const FONT_SIZE = 30
+const GAP = 6
+const FONT_SIZE = 24
 /** Width of "Sisu Memes" in Inter 800, measured as 6.016 × the font size. */
-const NAME_WIDTH = FONT_SIZE * 6.016
+const NAME_WIDTH = Math.ceil(FONT_SIZE * 6.016)
 const BAR_WIDTH = 2
-const FLAG_HEIGHT = 30
+/** A multiple of 22 keeps both flags and the Finnish cross on whole pixels. */
+const FLAG_HEIGHT = 22
 /** Official proportions: 18:11 for Finland and 3:2 for the EU. */
 const FINLAND_WIDTH = (FLAG_HEIGHT * 18) / 11
 const EU_WIDTH = (FLAG_HEIGHT * 3) / 2
@@ -101,7 +102,7 @@ function EuFlag() {
 type WatermarkProps = {
   /** Right edge. */
   right: number
-  /** Top edge. The watermark is WATERMARK_HEIGHT tall. */
+  /** Top edge. Keep it below the safe zone. */
   y: number
 }
 
@@ -113,7 +114,7 @@ export function Watermark({ right, y }: WatermarkProps) {
       <Logo />
       <text
         x={NAME_X}
-        y={WATERMARK_HEIGHT / 2 + FONT_SIZE * 0.36}
+        y={Math.round(WATERMARK_HEIGHT / 2 + FONT_SIZE * 0.36)}
         fill={INK}
         fontFamily={MEME_FONT_FAMILY}
         fontSize={FONT_SIZE}
