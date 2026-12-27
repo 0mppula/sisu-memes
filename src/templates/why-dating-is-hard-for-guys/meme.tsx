@@ -126,8 +126,9 @@ export function DatingMeme({ values }: { values: DatingValues }) {
   const imageLayout = hasLabel ? PICTURE_LAYOUT : pictureOnlyLayout
   const layout = targetImage ? imageLayout : FIGURE_LAYOUT
 
-  /** Without a picture, the last man is level with the last woman. */
   const lastManY = lastImage ? LAST_PICTURE_Y : rowY(9)
+  /** Spreads out the women so the last one is level with the last man. */
+  const womanY = (row: number) => rowY(0) + (row / 9) * (lastManY - rowY(0))
   const lastManWidth = lastImage
     ? LAST_PICTURE_SIZE
     : ROW_HEIGHT * PICTOGRAM_RATIO
@@ -166,7 +167,7 @@ export function DatingMeme({ values }: { values: DatingValues }) {
         <Woman
           key={row}
           centerX={WOMAN_X}
-          centerY={rowY(row)}
+          centerY={womanY(row)}
           height={ROW_HEIGHT}
           fill={PINK}
         />
@@ -175,13 +176,13 @@ export function DatingMeme({ values }: { values: DatingValues }) {
       {ROWS.slice(0, 9).map((row) => (
         <Arrow
           key={row}
-          from={{ x: ARROW_START_X, y: rowY(row) }}
+          from={{ x: ARROW_START_X, y: womanY(row) }}
           to={targetTip(row, layout, targetImage?.crop)}
           color={INK}
         />
       ))}
       <Arrow
-        from={{ x: ARROW_START_X, y: rowY(9) }}
+        from={{ x: ARROW_START_X, y: lastManY }}
         to={{ x: MAN_X - lastManWidth / 2 - 14, y: lastManY }}
         color={INK}
       />
