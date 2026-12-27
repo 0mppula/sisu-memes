@@ -75,6 +75,7 @@ Nothing else should need changing. A new field type is the exception: add it to 
 - Don't use `foreignObject`. It can block canvas export in Safari.
 - Draw text with `FittedText`. It wraps and shrinks text to stay inside its box, so give every box a width and height that can't touch its neighbors.
 - Draw uploads with `CroppedImage`.
+- Every template draws `Watermark` once, inside the safe zone. Leave `WATERMARK_HEIGHT` free for it.
 - Only Inter weights 600 and 800 are bundled. To add a weight, extend `MemeFontWeight` and `FACES` in `src/meme/fonts.ts`, which covers both the page and the export.
 - Text is measured during rendering, so `MemeSvg` suspends until the fonts load. Always render it inside `<Suspense>`.
 - Preview-only graphics belong in a separate SVG on top, like `SafeZoneOverlay`. Never put them inside `MemeSvg`.
@@ -84,7 +85,7 @@ Nothing else should need changing. A new field type is the exception: add it to 
 
 The canvas is 1080 × 1920. All content except the background stays within x 60–960 and y 220–1500, clear of the Reels interface. Use `REELS_CANVAS` and `REELS_SAFE_ZONE` from `src/meme/formats.ts`.
 
-In the dating template, the last row is centered at y 1465, which limits the row figures and labels to 70px in height. Uploaded pictures are bigger, and the men between them move closer together to make room.
+In the dating template, the watermark takes the bottom 40px of the safe zone. The rows end 18px above it, and their figures and labels are 64px tall. Uploaded pictures are bigger, and the men between them move closer together to make room.
 
 ## UI conventions
 
