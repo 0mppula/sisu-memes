@@ -8,6 +8,13 @@ Built with React, Vite, TypeScript, Tailwind CSS and shadcn/ui.
 
 - **Why dating is hard for guys** (1080 × 1920, laid out for Instagram Reels)
 
+## Install it on a phone
+
+The site is a Progressive Web App (PWA), so it can be installed from the browser. It then opens full screen and works offline.
+
+- **Android (Chrome):** tap **Install** at the top of the page.
+- **iPhone (Safari):** open the Share menu and choose **Add to Home Screen**.
+
 ## Run it
 
 You need Node.js 22.22 or newer.
