@@ -14,6 +14,7 @@ export type DatingValues = {
   showTargetLabel: boolean
   targetImage: ImageValue | null
   lastImage: ImageValue | null
+  showLastLabel: boolean
   others: string
 } & Record<OverrideKey, string>
 
@@ -93,11 +94,8 @@ const PICTURE_ONLY_COMPACT_LAYOUT = pictureLayout(310, 660, 133)
 
 /** The last man's picture sits on the safe zone's bottom edge. */
 const LAST_PICTURE_SIZE = 180
-const LAST_PICTURE_Y = SAFE_BOTTOM - LAST_PICTURE_SIZE / 2
-const LAST_PICTURE_LABEL_X = MAN_X + LAST_PICTURE_SIZE / 2 + 20
-/** Vertical center of the man right above that picture. */
-const ABOVE_LAST_PICTURE_Y =
-  SAFE_BOTTOM - LAST_PICTURE_SIZE - PICTURE_GAP - ROW_HEIGHT / 2
+/** Used without a label, if the top man has no picture that needs the room. */
+const LAST_PICTURE_ONLY_SIZE = 260
 
 function targetTip(
   row: number,
@@ -126,15 +124,22 @@ export function DatingMeme({ values }: { values: DatingValues }) {
   const imageLayout = hasLabel ? PICTURE_LAYOUT : pictureOnlyLayout
   const layout = targetImage ? imageLayout : FIGURE_LAYOUT
 
-  const lastManY = lastImage ? LAST_PICTURE_Y : rowY(9)
+  const lastPictureSize =
+    values.showLastLabel || targetImage
+      ? LAST_PICTURE_SIZE
+      : LAST_PICTURE_ONLY_SIZE
+  const lastManY = lastImage ? SAFE_BOTTOM - lastPictureSize / 2 : rowY(9)
   /** Spreads out the women so the last one is level with the last man. */
   const womanY = (row: number) => rowY(0) + (row / 9) * (lastManY - rowY(0))
   const lastManWidth = lastImage
-    ? LAST_PICTURE_SIZE
+    ? lastPictureSize
     : ROW_HEIGHT * PICTOGRAM_RATIO
   /** Spreads out the men evenly, down to the last figure in the column. */
   const lastFigure = lastImage
-    ? { row: 8, y: ABOVE_LAST_PICTURE_Y }
+    ? {
+        row: 8,
+        y: SAFE_BOTTOM - lastPictureSize - PICTURE_GAP - ROW_HEIGHT / 2,
+      }
     : { row: 9, y: rowY(9) }
   const manY = (row: number) =>
     row === 9
@@ -217,7 +222,7 @@ export function DatingMeme({ values }: { values: DatingValues }) {
 
       {ROWS.slice(1).map((row) => {
         const picture = row === 9 ? lastImage : null
-        const labelX = picture ? LAST_PICTURE_LABEL_X : LABEL_X
+        const labelX = picture ? MAN_X + lastPictureSize / 2 + 20 : LABEL_X
         return (
           <g key={row}>
             {picture ? (
@@ -225,7 +230,7 @@ export function DatingMeme({ values }: { values: DatingValues }) {
                 image={picture}
                 centerX={MAN_X}
                 centerY={manY(row)}
-                size={LAST_PICTURE_SIZE}
+                size={lastPictureSize}
               />
             ) : (
               <Man
@@ -235,16 +240,18 @@ export function DatingMeme({ values }: { values: DatingValues }) {
                 fill={BLUE}
               />
             )}
-            <FittedText
-              text={values[`guy${row + 1}` as OverrideKey].trim() || others}
-              x={labelX}
-              centerY={manY(row)}
-              width={SAFE_RIGHT - labelX}
-              height={picture ? LAST_PICTURE_SIZE : ROW_HEIGHT}
-              maxSize={36}
-              weight={600}
-              fill={INK}
-            />
+            {(row < 9 || values.showLastLabel) && (
+              <FittedText
+                text={values[`guy${row + 1}` as OverrideKey].trim() || others}
+                x={labelX}
+                centerY={manY(row)}
+                width={SAFE_RIGHT - labelX}
+                height={picture ? lastPictureSize : ROW_HEIGHT}
+                maxSize={36}
+                weight={600}
+                fill={INK}
+              />
+            )}
           </g>
         )
       })}

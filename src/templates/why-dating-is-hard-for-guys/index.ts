@@ -46,6 +46,12 @@ export default defineTemplate<DatingValues>({
       description: "Replaces the last figure, with only one arrow.",
     },
     {
+      type: "toggle",
+      id: "showLastLabel",
+      label: "Show bottom guy's label",
+      description: "Turn off to show him without text.",
+    },
+    {
       type: "text",
       id: "others",
       label: "Other guys",
@@ -72,6 +78,7 @@ export default defineTemplate<DatingValues>({
     showTargetLabel: true,
     targetImage: null,
     lastImage: null,
+    showLastLabel: true,
     others: "Average guy",
     guy2: "",
     guy3: "",
