@@ -1,8 +1,10 @@
 import { BrowserRouter, Link, Route, Routes } from "react-router"
 
+import { InstallButton } from "@/components/install-button"
 import { ModeToggle } from "@/components/mode-toggle"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
+import { UpdateNotice } from "@/components/update-notice"
 import { EditorPage } from "@/pages/editor-page"
 import { GalleryPage } from "@/pages/gallery-page"
 import { NotFoundPage } from "@/pages/not-found-page"
@@ -20,7 +22,10 @@ export default function App() {
               <img src="/favicon.svg" alt="" className="size-6" />
               Sisu Memes
             </Link>
-            <ModeToggle />
+            <div className="flex items-center gap-2">
+              <InstallButton />
+              <ModeToggle />
+            </div>
           </div>
         </header>
         <main className="mx-auto max-w-6xl px-4 py-6">
@@ -32,6 +37,7 @@ export default function App() {
         </main>
       </BrowserRouter>
       <Toaster />
+      <UpdateNotice />
     </ThemeProvider>
   )
 }

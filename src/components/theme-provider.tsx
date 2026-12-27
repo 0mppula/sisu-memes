@@ -23,6 +23,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const apply = () => {
       const dark = theme === "dark" || (theme === "system" && systemDark.matches)
       document.documentElement.classList.toggle("dark", dark)
+      // Colors the phone's status bar. Same as --background in index.css.
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", dark ? "#0a0a0a" : "#ffffff")
     }
     apply()
     systemDark.addEventListener("change", apply)

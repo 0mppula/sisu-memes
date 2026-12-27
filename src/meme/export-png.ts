@@ -44,12 +44,40 @@ async function renderPng(svg: SVGSVGElement, { canvas: size }: MemeTemplate) {
   }
 }
 
-/** Saves the rendered meme as a PNG at the template's canvas size. */
+/** True only in an app installed from an iPhone's or iPad's Share menu. */
+const isInstalledOnIos =
+  "standalone" in navigator && navigator.standalone === true
+
+/**
+ * Saves the rendered meme as a PNG at the template's canvas size. Resolves to
+ * false if the user closed the share sheet without saving.
+ */
 export async function downloadPng(svg: SVGSVGElement, template: MemeTemplate) {
-  const url = URL.createObjectURL(await renderPng(svg, template))
+  const blob = await renderPng(svg, template)
+  const fileName = `${template.id}.png`
+
+  // Download links are unreliable in installed iOS apps. The share sheet works
+  // there, and it can save straight to Photos.
+  if (isInstalledOnIos) {
+    const files = [new File([blob], fileName, { type: "image/png" })]
+    if (navigator.canShare?.({ files })) {
+      try {
+        await navigator.share({ files })
+        return true
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return false
+        }
+        throw error
+      }
+    }
+  }
+
+  const url = URL.createObjectURL(blob)
   const link = document.createElement("a")
   link.href = url
-  link.download = `${template.id}.png`
+  link.download = fileName
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  return true
 }

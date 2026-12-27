@@ -4,7 +4,7 @@ Client-side meme template generator. No backend, no database, no accounts. Keep 
 
 ## Stack
 
-React 19, Vite 8, TypeScript 7 (strict), Tailwind CSS 4, shadcn/ui (`radix-nova` style), lucide-react, React Router 8, Oxlint. npm is the package manager.
+React 19, Vite 8, TypeScript 7 (strict), Tailwind CSS 4, shadcn/ui (`radix-nova` style), lucide-react, React Router 8, vite-plugin-pwa, Oxlint. npm is the package manager.
 
 TypeScript 7 has no `baseUrl`. The `@/*` alias for `src/*` is set through `paths` in both `tsconfig.json` (read by the shadcn CLI) and `tsconfig.app.json`, and again in `vite.config.ts`.
 
@@ -27,7 +27,7 @@ src/
   templates/
     registry.ts      The list of templates
     <template-id>/   One folder per template
-  components/        Theme provider and toggle
+  components/        Theme provider and toggle, install button, update notice
   components/ui/     shadcn components
 ```
 
@@ -86,6 +86,16 @@ Nothing else should need changing. A new field type is the exception: add it to 
 The canvas is 1080 × 1920. All content except the background and the watermark stays within x 60–960 and y 220–1500, clear of the Reels interface. Use `REELS_CANVAS` and `REELS_SAFE_ZONE` from `src/meme/formats.ts`.
 
 In the dating template, the rows end at the bottom edge of the safe zone, and the watermark starts 100px below it. The row figures and labels are 64px tall. Uploaded pictures are bigger, and the men between them move closer together to make room.
+
+## Installable app (PWA)
+
+`vite-plugin-pwa` in `vite.config.ts` creates the manifest and the service worker, which stores the whole app for offline use. The service worker only exists in the production build, so test it with `npm run build` and `npm run preview`.
+
+- Keep `registerType: "prompt"`. Edits aren't saved anywhere, so an automatic reload would lose them. `UpdateNotice` asks first.
+- A new type of asset file has to be added to `globPatterns`, or it won't work offline.
+- `downloadPng` opens the share sheet in installed iOS apps, where download links are unreliable. Everywhere else it downloads the file.
+- The PNG icons in `public/` are drawn from `favicon.svg`. If it changes, export them again. The maskable and Apple icons have square corners, because the phone rounds them.
+- The status bar colors in `theme-provider.tsx` have to match `--background` in `index.css`.
 
 ## UI conventions
 

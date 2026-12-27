@@ -25,8 +25,8 @@ export function Editor({ template }: { template: MemeTemplate }) {
     if (!svgRef.current) return
     setExporting(true)
     try {
-      await downloadPng(svgRef.current, template)
-      toast.success("PNG downloaded")
+      const saved = await downloadPng(svgRef.current, template)
+      if (saved) toast.success("PNG saved")
     } catch (error) {
       console.error(error)
       toast.error("Couldn't create the PNG. Please try again.")
