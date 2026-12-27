@@ -4,7 +4,7 @@ import { MEME_FONT_FAMILY } from "./fonts"
 export const WATERMARK_HEIGHT = 40
 
 const INK = "#161616"
-const OPACITY = 0.5
+const OPACITY = 0.2
 
 /** Space between all parts: logo, name, flags and the bar. */
 const GAP = 8
