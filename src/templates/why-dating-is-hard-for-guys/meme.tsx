@@ -32,41 +32,87 @@ const LABEL_X = 670
 /** The last row is centered 35px above the safe zone's edge. */
 const ROW_HEIGHT = (SAFE_BOTTOM - rowY(9)) * 2
 
-const TARGET: Point = { x: MAN_X, y: rowY(0) }
-const TARGET_HEIGHT = 132
-const TARGET_IMAGE_SIZE = 140
-/** Clears an uploaded image, whose right edge is at LABEL_X. */
-const TARGET_IMAGE_LABEL_X = 688
-
 const ARROW_START_X = WOMAN_X + 36
-/** Distance from the target's center to the arrow tips. */
-const TIP_DISTANCE = 83
-/** The default figure is narrow, so tips come in closer from the side. */
-const FIGURE_TIP_DISTANCE_X = 72
-/** Tips run from the target's upper left (row 1) to its lower edge (row 9). */
-const FIRST_TIP_ANGLE = 206
-const LAST_TIP_ANGLE = 113
+/** Uploaded pictures start here, just below the title's box. */
+const PICTURE_TOP = 350
+/** Space between a picture and the figure below it. */
+const PICTURE_GAP = 20
 
-type TargetShape = "figure" | ImageValue["crop"]
+type TargetLayout = {
+  center: Point
+  /** Height of the figure, or width and height of the picture. */
+  size: number
+  labelX: number
+  labelHeight: number
+  /** Distance from the target's center to the arrow tips. */
+  tipDistance: Point
+  /** Tips run from the target's upper left (row 1) to its lower edge (row 9). */
+  firstTipAngle: number
+  lastTipAngle: number
+  /** Vertical center of the second man. The rest are spread out below him. */
+  secondManY: number
+}
 
-function targetTip(row: number, shape: TargetShape): Point {
-  const degrees =
-    FIRST_TIP_ANGLE + (row / 8) * (LAST_TIP_ANGLE - FIRST_TIP_ANGLE)
+const FIGURE_LAYOUT: TargetLayout = {
+  center: { x: MAN_X, y: rowY(0) },
+  size: 132,
+  labelX: LABEL_X,
+  labelHeight: 140,
+  // The figure is narrow, so tips come in closer from the side.
+  tipDistance: { x: 72, y: 83 },
+  firstTipAngle: 206,
+  lastTipAngle: 113,
+  secondManY: rowY(1),
+}
+
+function pictureLayout(
+  size: number,
+  centerX: number,
+  lastTipAngle: number
+): TargetLayout {
+  return {
+    center: { x: centerX, y: PICTURE_TOP + size / 2 },
+    size,
+    labelX: centerX + size / 2 + 20,
+    labelHeight: size,
+    tipDistance: { x: size / 2 + 13, y: size / 2 + 13 },
+    firstTipAngle: 206,
+    lastTipAngle,
+    secondManY: PICTURE_TOP + size + PICTURE_GAP + ROW_HEIGHT / 2,
+  }
+}
+
+/** Leaves room for the label on the right. */
+const PICTURE_LAYOUT = pictureLayout(280, 610, 113)
+/** Fills the label's space too. Tips stay left of the men below. */
+const PICTURE_ONLY_LAYOUT = pictureLayout(372, 690, 133)
+
+function targetTip(
+  row: number,
+  layout: TargetLayout,
+  crop?: ImageValue["crop"]
+): Point {
+  const { center, tipDistance, firstTipAngle, lastTipAngle } = layout
+  const degrees = firstTipAngle + (row / 8) * (lastTipAngle - firstTipAngle)
   const cos = Math.cos((degrees * Math.PI) / 180)
   const sin = Math.sin((degrees * Math.PI) / 180)
   // Project onto a square outline so tips don't land on the image's corner.
   const stretch =
-    shape === "square" ? 1 / Math.max(Math.abs(cos), Math.abs(sin)) : 1
-  const distanceX = shape === "figure" ? FIGURE_TIP_DISTANCE_X : TIP_DISTANCE
+    crop === "square" ? 1 / Math.max(Math.abs(cos), Math.abs(sin)) : 1
   return {
-    x: TARGET.x + cos * distanceX * stretch,
-    y: TARGET.y + sin * TIP_DISTANCE * stretch,
+    x: center.x + cos * tipDistance.x * stretch,
+    y: center.y + sin * tipDistance.y * stretch,
   }
 }
 
 export function DatingMeme({ values }: { values: DatingValues }) {
   const { title, targetLabel, targetImage, others } = values
-  const targetLabelX = targetImage ? TARGET_IMAGE_LABEL_X : LABEL_X
+  const hasLabel = targetLabel.trim() !== ""
+  const imageLayout = hasLabel ? PICTURE_LAYOUT : PICTURE_ONLY_LAYOUT
+  const layout = targetImage ? imageLayout : FIGURE_LAYOUT
+  /** The last man stays level with the last woman. */
+  const manY = (row: number) =>
+    layout.secondManY + ((row - 1) / 8) * (rowY(9) - layout.secondManY)
 
   return (
     <>
@@ -103,7 +149,7 @@ export function DatingMeme({ values }: { values: DatingValues }) {
         <Arrow
           key={row}
           from={{ x: ARROW_START_X, y: rowY(row) }}
-          to={targetTip(row, targetImage?.crop ?? "figure")}
+          to={targetTip(row, layout, targetImage?.crop)}
           color={INK}
         />
       ))}
@@ -116,41 +162,43 @@ export function DatingMeme({ values }: { values: DatingValues }) {
       {targetImage ? (
         <CroppedImage
           image={targetImage}
-          centerX={TARGET.x}
-          centerY={TARGET.y}
-          size={TARGET_IMAGE_SIZE}
+          centerX={layout.center.x}
+          centerY={layout.center.y}
+          size={layout.size}
         />
       ) : (
         <Man
-          centerX={TARGET.x}
-          centerY={TARGET.y}
-          height={TARGET_HEIGHT}
+          centerX={layout.center.x}
+          centerY={layout.center.y}
+          height={layout.size}
           fill={BLUE}
         />
       )}
-      <FittedText
-        text={targetLabel}
-        x={targetLabelX}
-        centerY={TARGET.y}
-        width={SAFE_RIGHT - targetLabelX}
-        height={140}
-        maxSize={34}
-        weight={600}
-        fill={INK}
-      />
+      {hasLabel && (
+        <FittedText
+          text={targetLabel}
+          x={layout.labelX}
+          centerY={layout.center.y}
+          width={SAFE_RIGHT - layout.labelX}
+          height={layout.labelHeight}
+          maxSize={34}
+          weight={600}
+          fill={INK}
+        />
+      )}
 
       {ROWS.slice(1).map((row) => (
         <g key={row}>
           <Man
             centerX={MAN_X}
-            centerY={rowY(row)}
+            centerY={manY(row)}
             height={ROW_HEIGHT}
             fill={BLUE}
           />
           <FittedText
             text={values[`guy${row + 1}` as OverrideKey].trim() || others}
             x={LABEL_X}
-            centerY={rowY(row)}
+            centerY={manY(row)}
             width={SAFE_RIGHT - LABEL_X}
             height={ROW_HEIGHT}
             maxSize={36}
