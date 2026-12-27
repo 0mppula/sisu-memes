@@ -264,10 +264,7 @@ export function DatingMeme({ values }: { values: DatingValues }) {
         )
       })}
 
-      <Watermark
-        centerX={REELS_SAFE_ZONE.x + REELS_SAFE_ZONE.width / 2}
-        y={WATERMARK_Y}
-      />
+      <Watermark right={SAFE_RIGHT} y={WATERMARK_Y} />
     </>
   )
 }
