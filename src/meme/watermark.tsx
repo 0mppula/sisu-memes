@@ -4,24 +4,23 @@ import { MEME_FONT_FAMILY } from "./fonts"
 export const WATERMARK_HEIGHT = 40
 
 const INK = "#161616"
-const BAR_COLOR = "#a3a3a3"
+const OPACITY = 0.5
 
-const LOGO_GAP = 12
+/** Space between all parts: logo, name, flags and the bar. */
+const GAP = 8
 const FONT_SIZE = 30
 /** Width of "Sisu Memes" in Inter 800, measured as 6.016 × the font size. */
 const NAME_WIDTH = FONT_SIZE * 6.016
-const BAR_WIDTH = 3
-const BAR_HEIGHT = 30
-const BAR_GAP = 16
+const BAR_WIDTH = 2
 const FLAG_HEIGHT = 30
 /** Official proportions: 18:11 for Finland and 3:2 for the EU. */
 const FINLAND_WIDTH = (FLAG_HEIGHT * 18) / 11
 const EU_WIDTH = (FLAG_HEIGHT * 3) / 2
 
-const BAR_SPACE = BAR_GAP * 2 + BAR_WIDTH
-const NAME_X = WATERMARK_HEIGHT + LOGO_GAP
-const FINLAND_X = NAME_X + NAME_WIDTH + BAR_SPACE
-const EU_X = FINLAND_X + FINLAND_WIDTH + BAR_SPACE
+const NAME_X = WATERMARK_HEIGHT + GAP
+const FINLAND_X = NAME_X + NAME_WIDTH + GAP
+const BAR_X = FINLAND_X + FINLAND_WIDTH + GAP
+const EU_X = BAR_X + BAR_WIDTH + GAP
 const WIDTH = EU_X + EU_WIDTH
 
 /** Same drawing as public/favicon.svg, on its 32 × 32 grid. */
@@ -99,29 +98,18 @@ function EuFlag() {
   )
 }
 
-function Bar({ x }: { x: number }) {
-  return (
-    <rect
-      x={x}
-      y={(WATERMARK_HEIGHT - BAR_HEIGHT) / 2}
-      width={BAR_WIDTH}
-      height={BAR_HEIGHT}
-      fill={BAR_COLOR}
-    />
-  )
-}
-
 type WatermarkProps = {
-  centerX: number
+  /** Right edge. */
+  right: number
   /** Top edge. The watermark is WATERMARK_HEIGHT tall. */
   y: number
 }
 
 /** The app's logo and name, then the flags of Finland and the EU. */
-export function Watermark({ centerX, y }: WatermarkProps) {
+export function Watermark({ right, y }: WatermarkProps) {
   const flagY = (WATERMARK_HEIGHT - FLAG_HEIGHT) / 2
   return (
-    <g transform={`translate(${centerX - WIDTH / 2} ${y})`}>
+    <g transform={`translate(${right - WIDTH} ${y})`} opacity={OPACITY}>
       <Logo />
       <text
         x={NAME_X}
@@ -135,11 +123,16 @@ export function Watermark({ centerX, y }: WatermarkProps) {
       >
         Sisu Memes
       </text>
-      <Bar x={FINLAND_X - BAR_GAP - BAR_WIDTH} />
       <g transform={`translate(${FINLAND_X} ${flagY})`}>
         <FinlandFlag />
       </g>
-      <Bar x={EU_X - BAR_GAP - BAR_WIDTH} />
+      <rect
+        x={BAR_X}
+        y={flagY}
+        width={BAR_WIDTH}
+        height={FLAG_HEIGHT}
+        fill={INK}
+      />
       <g transform={`translate(${EU_X} ${flagY})`}>
         <EuFlag />
       </g>
