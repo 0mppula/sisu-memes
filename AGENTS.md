@@ -75,7 +75,7 @@ Nothing else should need changing. A new field type is the exception: add it to 
 - Don't use `foreignObject`. It can block canvas export in Safari.
 - Draw text with `FittedText`. It wraps and shrinks text to stay inside its box, so give every box a width and height that can't touch its neighbors.
 - Draw uploads with `CroppedImage`.
-- Every template draws `Watermark` once, in the bottom-right corner of the safe zone. Leave `WATERMARK_HEIGHT` free for it.
+- Every template draws `Watermark` once, just below the safe zone and aligned to its right edge. It must stay fully outside the safe zone.
 - Only Inter weights 600 and 800 are bundled. To add a weight, extend `MemeFontWeight` and `FACES` in `src/meme/fonts.ts`, which covers both the page and the export.
 - Text is measured during rendering, so `MemeSvg` suspends until the fonts load. Always render it inside `<Suspense>`.
 - Preview-only graphics belong in a separate SVG on top, like `SafeZoneOverlay`. Never put them inside `MemeSvg`.
@@ -83,9 +83,9 @@ Nothing else should need changing. A new field type is the exception: add it to 
 
 ## Reels safe zones
 
-The canvas is 1080 × 1920. All content except the background stays within x 60–960 and y 220–1500, clear of the Reels interface. Use `REELS_CANVAS` and `REELS_SAFE_ZONE` from `src/meme/formats.ts`.
+The canvas is 1080 × 1920. All content except the background and the watermark stays within x 60–960 and y 220–1500, clear of the Reels interface. Use `REELS_CANVAS` and `REELS_SAFE_ZONE` from `src/meme/formats.ts`.
 
-In the dating template, the watermark takes the bottom 40px of the safe zone. The rows end 18px above it, and their figures and labels are 64px tall. Uploaded pictures are bigger, and the men between them move closer together to make room.
+In the dating template, the rows end at the bottom edge of the safe zone, and the watermark starts 18px below it. The row figures and labels are 64px tall. Uploaded pictures are bigger, and the men between them move closer together to make room.
 
 ## UI conventions
 
@@ -100,7 +100,7 @@ There is no automated test suite. Before you finish:
 
 1. Run `npm run build` and `npm run lint`.
 2. Run the app and download PNGs with the default values, and with every text field at its maximum length plus an uploaded image, in both crop shapes. Also try one long unbroken word.
-3. Open the PNGs. Check the size, that nothing overlaps, is cut off or leaves the safe zone, and that they match the preview.
+3. Open the PNGs. Check the size, that nothing overlaps, is cut off or leaves the safe zone (except the watermark), and that they match the preview.
 4. For interface changes, check light and dark mode at desktop and mobile widths.
 5. For changes to export or fonts, check Safari (or Playwright WebKit) as well as Chrome.
 6. Stop any dev server you started.
